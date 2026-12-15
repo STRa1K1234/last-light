@@ -99,6 +99,16 @@ namespace LastLight.Core
         public string oldLampCode;   // отменённый код прошлой смены
         public List<string> signs = new List<string>();
         public List<VesselData> vessels = new List<VesselData>();
+        /// <summary>Реплики порта на брифинге, зависящие от исходов прошлых судов (сюжетные флаги).</summary>
+        public List<CallbackLine> callbacks = new List<CallbackLine>();
+    }
+
+    [Serializable]
+    public class CallbackLine
+    {
+        public string vesselId;
+        public VesselOutcome outcome;
+        public string text;
     }
 
     [Serializable]

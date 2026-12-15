@@ -64,6 +64,16 @@ namespace LastLight.Core
             return s;
         }
 
+        /// <summary>Реплики брифинга текущей ночи, чьи условия выполнены журналом.</summary>
+        public List<string> BriefingCallbacks()
+        {
+            var list = new List<string>();
+            foreach (var c in Night.callbacks)
+                if (Journal.Has(c.vesselId) && Journal.Get(c.vesselId).Outcome == c.outcome && !string.IsNullOrEmpty(c.text))
+                    list.Add(c.text);
+            return list;
+        }
+
         // ---------- переходы ----------
 
         public void BeginCampaign()

@@ -9,6 +9,8 @@ namespace LastLight.Core
     public enum TrustMark { None, Trust, Suspect }
     public enum PrepChoice { Refuel, Fortify }
     public enum EndingKind { None, Evacuation, TooLittleLight, EmptyHarbor, HarborFallen }
+    public enum EchoFate { Unknown, Admitted, Refused, Lost }
+    public enum VesselOutcome { Pending, Arrived, Refused, Fog, Lost }
     public enum ContactState { Hailing, Active, Decided }
     public enum Speaker { Vessel, Keeper, System, Static }
 

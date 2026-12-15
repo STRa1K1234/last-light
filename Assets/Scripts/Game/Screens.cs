@@ -200,6 +200,8 @@ namespace LastLight.Game
             }
             B(c, "Как играть", BtnStyle.Normal, 156, y, 400, 62, onHelp, 28);
             y += 78;
+            B(c, "Настройки", BtnStyle.Normal, 156, y, 400, 62, () => ShowSettings(null), 28);
+            y += 78;
             B(c, "Выход", BtnStyle.Ghost, 156, y, 400, 62, onQuit, 26);
 
             T(c, 156, 990, 1200, 30, "16+ · Мышь: всё управление · Esc: пауза · Проект курса «Разработка игр на Unity»",
@@ -254,7 +256,10 @@ namespace LastLight.Game
             T(c, 1150, 186, 560, 36, "ПАМЯТКА СМОТРИТЕЛЯ", Theme.Mono, 20, Theme.PaperDim).characterSpacing = 4;
             T(c, 1150, 236, 560, 30, "Код сигнальной лампы на эту ночь", Theme.SerifItalic, 22, Theme.PaperDim);
             T(c, 1150, 268, 560, 86, n.lampCode, Theme.SerifBold, 72, Theme.PaperInk);
-            T(c, 1150, 360, 560, 30, $"Прошлый код, больше не действует:  <s>{n.oldLampCode}</s>", Theme.Serif, 22, Theme.PaperRed);
+            T(c, 1150, 356, 330, 40, "Прошлый код, больше не действует:", Theme.Serif, 22, Theme.PaperRed,
+                TextAlignmentOptions.MidlineLeft);
+            T(c, 1490, 352, 220, 46, $"<s>{n.oldLampCode}</s>", Theme.SerifBold, 38, Theme.PaperRed,
+                TextAlignmentOptions.MidlineLeft);
             var signs = new StringBuilder();
             signs.Append("<b>Признаки подражателя</b>\n");
             foreach (var sg in n.signs) signs.Append("— ").Append(sg).Append('\n');
@@ -510,15 +515,55 @@ namespace LastLight.Game
         public void ShowPause(Action onResume, Action onHelp, Action onMenu, Action onQuit)
         {
             BeginModal(onResume);
-            var p = UI.Node("Pause", modalContent).Center(560, 560);
-            DarkPanel(p, 0, 0, 560, 560);
+            var p = UI.Node("Pause", modalContent).Center(560, 636);
+            DarkPanel(p, 0, 0, 560, 636);
             T(p, 0, 40, 560, 64, "Пауза", Theme.SerifBold, 54, Theme.Beam, TextAlignmentOptions.Center);
             T(p, 40, 110, 480, 60, "Таймеры, суда и расход топлива остановлены.", Theme.SerifItalic, 22, Theme.Dim, TextAlignmentOptions.Center);
             float y = 196;
             B(p, "Продолжить", BtnStyle.Primary, 80, y, 400, 60, () => { CloseModal(); onResume?.Invoke(); }, 26); y += 76;
             B(p, "Как играть", BtnStyle.Normal, 80, y, 400, 60, () => { CloseModal(); onHelp?.Invoke(); }, 26); y += 76;
+            B(p, "Настройки", BtnStyle.Normal, 80, y, 400, 60,
+                () => ShowSettings(() => ShowPause(onResume, onHelp, onMenu, onQuit)), 26); y += 76;
             B(p, "В главное меню", BtnStyle.Normal, 80, y, 400, 60, () => { CloseModal(); onMenu?.Invoke(); }, 26); y += 76;
             B(p, "Выйти из игры", BtnStyle.Ghost, 80, y, 400, 60, () => { CloseModal(); onQuit?.Invoke(); }, 24);
+        }
+
+        /// <summary>Окно настроек. onClose вызывается после «Готово» или Esc.</summary>
+        public void ShowSettings(Action onClose)
+        {
+            BeginModal(onClose);
+            var p = UI.Node("Settings", modalContent).Center(900, 600);
+            DarkPanel(p, 0, 0, 900, 600);
+            T(p, 48, 36, 804, 60, "Настройки", Theme.SerifBold, 48, Theme.Beam);
+            float y = 128;
+            Row(p, y, "Громкость", Settings.VolumeNames, Settings.Volume,
+                v => { Settings.SetVolume(v); SoundBank.I?.Ui(Sfx.BeepShort, 0.8f); }, onClose);
+            y += 92;
+            Row(p, y, "Экран", new[] { "Полный экран", "В окне" }, Settings.Fullscreen ? 0 : 1,
+                v => Settings.SetFullscreen(v == 0), onClose);
+            y += 92;
+            Row(p, y, "Скорость текста", Settings.TextNames, Settings.TextSpeed, Settings.SetTextSpeed, onClose);
+            y += 92;
+            Row(p, y, "Отклик луча", Settings.BeamNames, Settings.Beam, Settings.SetBeam, onClose);
+            T(p, 48, y + 70, 804, 40, "«Плавно» — луч догоняет мышь с инерцией, «Резко» — почти сразу.",
+                Theme.SerifItalic, 19, Theme.Faint);
+            B(p, "Готово", BtnStyle.Primary, 250, 512, 400, 60, () => { CloseModal(); onClose?.Invoke(); }, 26);
+        }
+
+        void Row(Transform p, float y, string label, string[] names, int current, Action<int> set, Action onClose)
+        {
+            T(p, 48, y, 280, 60, label, Theme.Serif, 26, Theme.Text, TextAlignmentOptions.MidlineLeft);
+            float x = 330, w = 522f / names.Length;
+            for (int i = 0; i < names.Length; i++)
+            {
+                int v = i;
+                B(p, names[i], i == current ? BtnStyle.Primary : BtnStyle.Ghost, x + i * w, y + 4, w - 8, 52, () =>
+                {
+                    if (v == current) return;
+                    set(v);
+                    ShowSettings(onClose);
+                }, 20);
+            }
         }
 
         public void ShowHelp(Action onClose)

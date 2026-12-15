@@ -26,7 +26,10 @@ namespace LastLight.Game
         float contentHeight;
         int lastChars = -1;
 
-        public bool Typing => TypeSpeed > 0 && revealed < total;
+        /// <summary>Скорость с учётом настроек; 0 — сразу.</summary>
+        float Speed => TypeSpeed * Settings.TextFactor;
+
+        public bool Typing => Speed > 0 && revealed < total;
 
         public static ScrollText Create(Transform parent, string name, TMP_FontAsset font, float size, Color color)
         {
@@ -61,7 +64,7 @@ namespace LastLight.Game
             total = Text.textInfo.characterCount;
             contentHeight = Text.GetPreferredValues(text, w, 0).y + Padding * 2;
             rt.sizeDelta = new Vector2(rt.sizeDelta.x, contentHeight);
-            if (TypeSpeed <= 0) revealed = total;
+            if (Speed <= 0) revealed = total;
             revealed = Mathf.Min(revealed, total);
             if (resetScroll) { scroll = scrollTarget = 0; userScrolled = false; }
             else userScrolled = false;
@@ -75,13 +78,13 @@ namespace LastLight.Game
         void Update()
         {
             float dt = UI.Dt;
-            if (TypeSpeed > 0 && revealed < total)
+            if (Speed > 0 && revealed < total)
             {
                 float backlog = total - revealed;
-                float speed = TypeSpeed * (backlog > 400 ? 4f : backlog > 160 ? 2f : 1f);
+                float speed = Speed * (backlog > 400 ? 4f : backlog > 160 ? 2f : 1f);
                 revealed = Mathf.Min(total, revealed + speed * dt);
             }
-            int shown = TypeSpeed > 0 ? Mathf.FloorToInt(revealed) : 99999;
+            int shown = Speed > 0 ? Mathf.FloorToInt(revealed) : 99999;
             if (shown != lastChars)
             {
                 Text.maxVisibleCharacters = shown;
@@ -105,7 +108,7 @@ namespace LastLight.Game
 
             if (Follow && !userScrolled && total > 0)
             {
-                int idx = Mathf.Clamp((TypeSpeed > 0 ? Mathf.FloorToInt(revealed) : total) - 1, 0, total - 1);
+                int idx = Mathf.Clamp((Speed > 0 ? Mathf.FloorToInt(revealed) : total) - 1, 0, total - 1);
                 var info = Text.textInfo;
                 if (idx < info.characterInfo.Length)
                 {

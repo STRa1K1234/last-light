@@ -352,7 +352,7 @@ namespace LastLight.Game
                 {
                     float target = Mathf.Clamp(BeamGeometry.AngleTo(origin.x, origin.y, lp.x, lp.y), 10f, 170f);
                     if (lp.y < origin.y) target = lp.x < origin.x ? 170f : 10f;
-                    AimDeg = Mathf.LerpAngle(AimDeg, target, 1f - Mathf.Exp(-dt * 14f));
+                    AimDeg = Mathf.LerpAngle(AimDeg, target, 1f - Mathf.Exp(-dt * Settings.BeamRate));
                 }
             }
             else if (!guiding)

@@ -90,6 +90,7 @@ namespace LastLight.Game
             BuildCamera();
             BuildCanvas();
             SoundBank.Create(gameObject);
+            Settings.Load();
 
             sea = SeaView.Create(stage, seaNightBArt);
             map = HarborMap.Create(stage);

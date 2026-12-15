@@ -6,6 +6,6 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Harbor.unity
-    guid: ed08ba692a138e341aafea4ee3c7d3a5
+    path: Assets/Scenes/LastLight.unity
+    guid: 167a0712d6e0aab438bd9e1d242a40d0
   m_configObjects: {}

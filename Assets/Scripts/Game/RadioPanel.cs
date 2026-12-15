@@ -297,7 +297,7 @@ namespace LastLight.Game
             }
             else
             {
-                main.SetText(c != null && c.State == ContactState.Active ? "На связи" : "Радио");
+                main.SetText(c == null ? "Радио" : c.State == ContactState.Active ? "На связи" : "Связь окончена");
                 main.SetInteractable(false);
                 main.Pulse = false;
             }
@@ -307,7 +307,7 @@ namespace LastLight.Game
             {
                 bool open = c != null && c.IsTopicOpen(kv.Key);
                 kv.Value.SetInteractable(active && c.CanOpenTopic(kv.Key));
-                kv.Value.SetText(open ? TopicName(kv.Key) + " +" : TopicName(kv.Key));
+                kv.Value.SetText(open ? "<alpha=#88>" + TopicName(kv.Key) : TopicName(kv.Key));
             }
 
             // уточнения

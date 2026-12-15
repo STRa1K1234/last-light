@@ -302,6 +302,21 @@ namespace LastLight.Game
 
         public void SetLightHeld(bool held) => lightHeld = held;
 
+        /// <summary>Направить луч без мыши (автотур). Действует один кадр.</summary>
+        public void ForceAim(float deg) => forcedAim = deg;
+        float? forcedAim;
+
+        /// <summary>Угол от начала луча до судна — для автотура.</summary>
+        public float ShipAngle
+        {
+            get
+            {
+                if (ship == null || ship.Vessel == null) return 90f;
+                var p = ship.Rt.anchoredPosition;
+                return BeamGeometry.AngleTo(space.rect.width * 0.5f, cropBottom, p.x, p.y + ship.Width * 0.12f);
+            }
+        }
+
         // ---------- кадр ----------
 
         /// <summary>Игровой шаг. dt = 0 на паузе.</summary>
@@ -326,7 +341,11 @@ namespace LastLight.Game
             // Луч.
             Vector2 origin = new Vector2(w * 0.5f, cropBottom);
             bool guiding = Current == Mode.Guiding;
-            if (guiding && dt > 0)
+            if (guiding && dt > 0 && forcedAim.HasValue)
+            {
+                AimDeg = Mathf.LerpAngle(AimDeg, Mathf.Clamp(forcedAim.Value, 10f, 170f), 1f - Mathf.Exp(-dt * 14f));
+            }
+            else if (guiding && dt > 0)
             {
                 var mouse = Mouse.current;
                 if (mouse != null && RectTransformUtility.ScreenPointToLocalPointInRectangle(space, mouse.position.ReadValue(), null, out var lp))
@@ -353,9 +372,13 @@ namespace LastLight.Game
             StepBinoculars(dt, uiDt);
             StepFx(dt, uiDt, w, h);
             StepGuideHud(uiDt);
+            forcedAim = null;
         }
 
         float cropBottom;
+        int homeIndex = -1;
+        /// <summary>Последний из панелей, которые развёрнутое окно должно перекрыть.</summary>
+        public RectTransform RaiseAbove;
 
         void LayoutWindow()
         {
@@ -364,6 +387,17 @@ namespace LastLight.Game
             float ww = Mathf.Lerp(NormalRect.width, ExpandedRect.width, e), wh = Mathf.Lerp(NormalRect.height, ExpandedRect.height, e);
             Window.At(x, y, ww, wh);
             frameGroup.alpha = 1f - e;
+            // Развёрнутое окно должно перекрывать схему, радио и журнал.
+            if (RaiseAbove != null)
+            {
+                if (homeIndex < 0) homeIndex = Window.GetSiblingIndex();
+                if (expand > 0.001f)
+                {
+                    int target = RaiseAbove.GetSiblingIndex();
+                    if (Window.GetSiblingIndex() < target) Window.SetSiblingIndex(target);
+                }
+                else if (Window.GetSiblingIndex() != homeIndex) Window.SetSiblingIndex(homeIndex);
+            }
             float s = Mathf.Max(ww / ImgW, wh / ImgH);
             float iw = ImgW * s, ih = ImgH * s;
             space.sizeDelta = new Vector2(iw, ih);

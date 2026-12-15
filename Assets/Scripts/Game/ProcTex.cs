@@ -107,7 +107,9 @@ namespace LastLight.Game
             float n = Fbm(u, v, 3, 5, seed);
             float wisps = Fbm(u * 1f, v, 6, 3, seed + 101);
             float a = Mathf.Clamp01((n - 0.38f) * 2.2f) * (0.6f + 0.4f * wisps);
-            return new Color(1, 1, 1, a);
+            // Мягкие края полосы по вертикали — без резких границ слоя.
+            float env = Mathf.SmoothStep(0f, 1f, v / 0.3f) * Mathf.SmoothStep(0f, 1f, (1f - v) / 0.3f);
+            return new Color(1, 1, 1, a * env);
         }, true);
 
         public static Texture2D Grain(int size, int seed) => Make(size, size, (x, y) =>
